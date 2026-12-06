@@ -40,3 +40,19 @@ supprimer des photos avant d’enregistrer.
 La publication GitHub Pages démarre automatiquement. Elle prend généralement
 quelques minutes. En cas d’erreur, ne pas multiplier les modifications :
 prévenir l’administrateur du dépôt en indiquant le dernier contenu modifié.
+
+## Prévisualiser les contenus CMS en local
+
+Les fichiers HTML situés à la racine sont les gabarits du site. Il ne faut pas
+servir directement cette racine, car les contenus enregistrés par Pages CMS n’y
+sont pas encore injectés.
+
+Depuis la racine du dépôt, générer puis servir le dossier `_site` :
+
+```sh
+python3 tools/build_site.py --output _site
+php -S localhost:8000 -t _site
+```
+
+Après une nouvelle modification dans Pages CMS, relancer la première commande,
+puis actualiser la page dans le navigateur.

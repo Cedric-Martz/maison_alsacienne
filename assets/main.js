@@ -1,5 +1,21 @@
 const button = document.querySelector('.menu');
 const nav = document.querySelector('#navigation');
+const newsLabels = {
+  fr: 'Actualités',
+  en: 'News',
+  de: 'Aktuelles',
+  es: 'Actualidad'
+};
+if (nav && !nav.querySelector('a[href$="actualites.html"]')) {
+  const newsLink = document.createElement('a');
+  const locale = document.documentElement.lang || 'fr';
+  newsLink.href = 'actualites.html';
+  newsLink.textContent = newsLabels[locale] || newsLabels.fr;
+  if (window.location.pathname.endsWith('/actualites.html')) {
+    newsLink.setAttribute('aria-current', 'page');
+  }
+  nav.prepend(newsLink);
+}
 button?.addEventListener('click', () => {
   const open = button.getAttribute('aria-expanded') === 'true';
   button.setAttribute('aria-expanded', String(!open));

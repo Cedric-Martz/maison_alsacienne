@@ -67,14 +67,32 @@ a {
     left: 0;
     width: 100%;
     color: white;
-    border-bottom: 1px solid #ffffff45
+    border-bottom: 1px solid #ffffff45;
+    background: linear-gradient(180deg, #0d1814c7, #0d18147a);
+    -webkit-backdrop-filter: blur(7px) saturate(115%);
+    backdrop-filter: blur(7px) saturate(115%);
+    transition: background .35s ease, box-shadow .35s ease, border-color .35s ease
 }
 
 .bar {
-    height: 98px;
-    display: flex;
+    height: 84px;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) 140px;
+    column-gap: 18px;
     align-items: center;
-    justify-content: space-between
+    transition: height .35s ease
+}
+
+.header:hover,
+.header:focus-within {
+    background: #101c17f2;
+    border-bottom-color: #ffffff70;
+    box-shadow: 0 16px 35px #07100c4d
+}
+
+.header:hover .bar,
+.header:focus-within .bar {
+    height: 98px
 }
 
 .brand {
@@ -116,6 +134,7 @@ nav a {
 }
 
 #navigation {
+    justify-content: flex-end;
     gap: clamp(14px, 2vw, 30px)
 }
 
@@ -497,6 +516,19 @@ h1 {
 .header.solid {
     position: relative;
     background: var(--dark)
+}
+
+/* Les accueils traduits utilisent encore la classe `solid` dans leur HTML.
+   Sans classe sur le body, il s'agit bien d'un accueil : on lui rend alors
+   le même en-tête superposé que sur la version française. */
+body:not([class]) .header.solid {
+    position: absolute;
+    background: linear-gradient(180deg, #0d1814c7, #0d18147a)
+}
+
+body:not([class]) .header.solid:hover,
+body:not([class]) .header.solid:focus-within {
+    background: #101c17f2
 }
 
 .archive-hero {
@@ -1576,51 +1608,125 @@ footer a {
     color: inherit
 }
 
-.language-footer {
-    grid-column: 1/-1;
-    border-top: 1px solid #ffffff26;
-    padding-top: 22px;
-    margin-top: 18px;
+.language-menu {
+    order: 2;
+    position: relative;
+    flex: 0 0 auto;
+    padding-left: 18px;
+    border-left: 1px solid #ffffff45
+}
+
+.language-toggle {
     display: flex;
-    justify-content: space-between;
-    gap: 25px;
-    align-items: center
+    align-items: center;
+    gap: 8px;
+    width: 122px;
+    min-height: 40px;
+    padding: 7px 10px;
+    border: 1px solid #ffffff52;
+    background: #ffffff0d;
+    color: #fff;
+    cursor: pointer;
+    font: bold 11px/1 var(--sans);
+    letter-spacing: .05em
 }
 
-.language-note {
-    font-size: 12px;
-    color: #9fa9a3;
-    overflow-wrap: anywhere
+.language-toggle:hover,
+.language-toggle:focus-visible,
+.language-menu.open .language-toggle {
+    background: #ffffff18;
+    border-color: #ffffffa3
 }
 
-.language-note a {
-    color: #fff
+.language-flag {
+    font-size: 18px;
+    line-height: 1
 }
 
-.language-switcher {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 7px 14px;
-    min-width: 0;
-    max-width: 100%;
-    white-space: normal;
-    font-size: 11px;
-    letter-spacing: .12em
+.language-code {
+    display: none
 }
 
-.language-switcher a {
-    display: inline-block;
-    padding: 3px 1px;
-    color: #9fa9a3;
+.language-chevron {
+    width: 7px;
+    height: 7px;
+    margin: -3px 1px 0 3px;
+    border-right: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform .2s ease
+}
+
+.language-menu.open .language-chevron {
+    margin-top: 3px;
+    transform: rotate(225deg)
+}
+
+.language-options {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 13px);
+    right: 0;
+    display: grid;
+    width: 210px;
+    gap: 3px;
+    padding: 9px;
+    border: 1px solid #d8d2c5;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 18px 45px #07100c59;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-8px);
+    transition: opacity .2s ease, transform .2s ease, visibility .2s
+}
+
+.language-menu.open .language-options {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0)
+}
+
+.language-options a {
+    display: grid;
+    grid-template-columns: 27px 1fr auto;
+    gap: 9px;
+    align-items: center;
+    padding: 10px;
+    font-size: 13px;
     text-decoration: none
 }
 
-.language-switcher a[aria-current="true"],
-.language-switcher a:hover {
-    color: #fff;
-    text-decoration: underline;
-    text-underline-offset: 4px
+.language-options a:hover,
+.language-options a:focus-visible {
+    background: var(--cream);
+    text-decoration: none
+}
+
+.language-options a[aria-current="true"] {
+    background: #912d2710;
+    color: var(--red)
+}
+
+.language-options a[aria-current="true"]::after {
+    content: '✓';
+    font-weight: bold
+}
+
+.language-options a[aria-current="true"] small {
+    display: none
+}
+
+.language-options small {
+    color: #777;
+    font-size: 10px;
+    letter-spacing: .08em
+}
+
+#navigation {
+    order: 1
 }
 
 html[dir="rtl"] body {
@@ -1638,12 +1744,26 @@ html[dir="rtl"] .localized-intro {
     text-align: right
 }
 
-html[dir="rtl"] .language-footer {
-    direction: rtl
-}
+@media(max-width:1200px) {
+    .header,
+    .header:hover,
+    .header:focus-within {
+        background: #101c17f2;
+        box-shadow: 0 8px 22px #07100c40
+    }
 
-@media(max-width:1050px) {
     .bar {
+        grid-template-columns: minmax(0, 1fr) 88px 25px;
+        column-gap: 10px;
+        height: 74px
+    }
+
+    .bar>.brand {
+        min-width: 0
+    }
+
+    .header:hover .bar,
+    .header:focus-within .bar {
         height: 74px
     }
 
@@ -1669,6 +1789,29 @@ html[dir="rtl"] .language-footer {
         gap: 4px
     }
 
+    .language-menu {
+        order: 2;
+        margin-left: auto;
+        padding-left: 0;
+        border-left: 0
+    }
+
+    .language-toggle {
+        width: 88px
+    }
+
+    .language-name {
+        display: none
+    }
+
+    .language-code {
+        display: inline
+    }
+
+    .language-options {
+        top: calc(100% + 10px)
+    }
+
     #navigation.open {
         display: flex
     }
@@ -1678,6 +1821,7 @@ html[dir="rtl"] .language-footer {
     }
 
     .menu {
+        order: 3;
         display: flex;
         background: none;
         border: 0;
@@ -1790,22 +1934,6 @@ html[dir="rtl"] .language-footer {
 
     .legal {
         text-align: left
-    }
-
-    .language-footer {
-        display: block;
-        min-width: 0
-    }
-
-    .language-switcher {
-        position: static;
-        justify-content: flex-start;
-        margin-top: 12px;
-        padding: 0;
-        background: transparent;
-        align-items: center;
-        flex-direction: row;
-        gap: 5px 13px
     }
 
     .archive-hero {
@@ -1961,6 +2089,13 @@ html[dir="rtl"] .language-footer {
     }
 
     .gallery img {
+        transition: none
+    }
+
+    .header,
+    .bar,
+    .language-options,
+    .language-chevron {
         transition: none
     }
 }

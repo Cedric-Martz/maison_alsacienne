@@ -42,52 +42,73 @@
     return siteBase + route;
   }
 
-  const messages = {
-    en: 'You’re viewing the English version of this website.',
-    de: 'Sie sehen die deutsche Version dieser Website.',
-    es: 'Estás viendo la versión española de este sitio.'
-  };
-  const original = {
-    en: 'View the original French version',
-    de: 'Französisches Original anzeigen',
-    es: 'Ver la versión original en francés'
-  };
-
   window.addEventListener('DOMContentLoaded', function () {
-    const footer = document.querySelector('footer .wrap');
-    if (!footer) return;
-    const block = document.createElement('div');
-    block.className = 'language-footer';
-    if (currentLocale !== 'fr') {
-      const note = document.createElement('p');
-      note.className = 'language-note';
-      note.append(messages[currentLocale] + ' ');
-      const link = document.createElement('a');
-      link.href = urlFor('fr');
-      link.textContent = original[currentLocale];
-      link.dataset.language = 'fr';
-      note.append(link, '.');
-      block.append(note);
-    }
-    const choices = document.createElement('nav');
-    choices.className = 'language-switcher';
-    choices.setAttribute('aria-label', currentLocale === 'fr' ? 'Choisir la langue' : 'Choose language');
+    const headerBar = document.querySelector('.header .bar');
+    if (!headerBar) return;
+
     const labels = { fr: 'FR', de: 'DE', en: 'EN', es: 'ES' };
+    const languageNames = { fr: 'Français', de: 'Deutsch', en: 'English', es: 'Español' };
+    const flags = { fr: '🇫🇷', de: '🇩🇪', en: '🇬🇧', es: '🇪🇸' };
+    const menu = document.createElement('div');
+    menu.className = 'language-menu';
+
+    const toggle = document.createElement('button');
+    toggle.className = 'language-toggle';
+    toggle.type = 'button';
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-controls', 'language-options');
+    toggle.innerHTML = `<span class="language-flag" aria-hidden="true">${flags[currentLocale]}</span><span class="language-current"><span class="language-name">${languageNames[currentLocale]}</span><span class="language-code">${labels[currentLocale]}</span></span><span class="language-chevron" aria-hidden="true"></span>`;
+
+    const choices = document.createElement('nav');
+    choices.id = 'language-options';
+    choices.className = 'language-options';
+    const ariaLabels = {
+      fr: 'Choisir la langue',
+      de: 'Sprache auswählen',
+      en: 'Choose language',
+      es: 'Elegir idioma'
+    };
+    toggle.setAttribute('aria-label', `${ariaLabels[currentLocale]} : ${languageNames[currentLocale]}`);
+    choices.setAttribute('aria-label', ariaLabels[currentLocale]);
     supported.forEach(function (locale) {
       const link = document.createElement('a');
       link.href = urlFor(locale);
       link.hreflang = locale;
       link.lang = locale;
-      link.textContent = labels[locale];
+      link.innerHTML = `<span class="language-flag" aria-hidden="true">${flags[locale]}</span><span>${languageNames[locale]}</span><small>${labels[locale]}</small>`;
+      link.title = languageNames[locale];
+      link.setAttribute('aria-label', languageNames[locale]);
       link.dataset.language = locale;
       if (locale === currentLocale) link.setAttribute('aria-current', 'true');
       choices.append(link);
     });
-    block.append(choices);
-    footer.append(block);
-    block.addEventListener('click', function (event) {
+
+    menu.append(toggle, choices);
+    headerBar.append(menu);
+
+    function setMenu(open) {
+      menu.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    }
+
+    toggle.addEventListener('click', function () {
+      setMenu(!menu.classList.contains('open'));
+    });
+    choices.addEventListener('click', function (event) {
       const link = event.target.closest('[data-language]');
-      if (link) localStorage.setItem(preferenceKey, link.dataset.language);
+      if (link) {
+        localStorage.setItem(preferenceKey, link.dataset.language);
+        setMenu(false);
+      }
+    });
+    document.addEventListener('click', function (event) {
+      if (!menu.contains(event.target)) setMenu(false);
+    });
+    menu.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        setMenu(false);
+        toggle.focus();
+      }
     });
   });
 }());
